@@ -1,0 +1,10 @@
+citHeader("To cite the survAHtools package in publications, use:")
+
+bibentry(
+  bibtype = "Manual",
+  title   = "survAHtools: Tools for Design and Analysis of Randomized Clinical Trials with Average Hazard",
+  author  = c(person("Hajime", "Uno"),
+              person("Miki", "Horiguchi")),
+  year    = "2026",
+  note    = "R package version 1.0.0"
+)

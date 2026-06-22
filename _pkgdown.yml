@@ -1,0 +1,42 @@
+url: https://www.uno1lab.com/survAHtools
+
+# Set repo.url explicitly (no `source`) so pkgdown keeps the navbar GitHub link
+# but does not add "Source: NEWS.md" links on the changelog / article pages.
+repo:
+  url:
+    home: https://github.com/uno1lab/survAHtools/
+    issue: https://github.com/uno1lab/survAHtools/issues/
+
+template:
+  bootstrap: 5
+
+home:
+  sidebar:
+    structure: [links, license, citation, authors]
+    components:
+      links:
+        title: Links
+        text: |
+          [View on CRAN](https://cran.r-project.org/package=survAHtools)
+
+navbar:
+  structure:
+    left:  [intro, reference, articles, news]
+    right: [search, github]
+
+reference:
+- title: Design and analysis
+  desc: Functions for power and sample size calculation and analysis timing.
+  contents:
+  - n2power
+  - power2n
+  - ana_timing
+- title: Data
+  desc: Example dataset used in the documentation.
+  contents:
+  - example_present_data
+- title: Print and plot methods
+  contents:
+  - print.n2power
+  - print.ana_timing
+  - plot.ana_timing

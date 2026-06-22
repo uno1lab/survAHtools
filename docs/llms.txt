@@ -1,0 +1,90 @@
+# survAHtools: Tools for Design and Analysis of Randomized Clinical Trials with Average Hazard
+
+The survAHtools package provides tools to support the design and
+analysis of randomized clinical trials (RCTs) that use the average
+hazard (AH) with survival weight, in which the treatment effect is
+summarized by the difference or ratio of the AHs between the two groups.
+It addresses two key aspects of implementing AH-based methods: (1)
+design considerations when the AH-based analysis is used for the primary
+analysis, and (2) tools for identifying the appropriate timing of the
+analysis.
+
+For the design (1),
+[`n2power()`](https://www.uno1lab.com/survAHtools/reference/n2power.md)
+calculates the statistical power for a given accrual configuration, and
+[`power2n()`](https://www.uno1lab.com/survAHtools/reference/power2n.md)
+determines the accrual configuration and sample size required to achieve
+a target power. For the timing of the analysis (2),
+[`ana_timing()`](https://www.uno1lab.com/survAHtools/reference/ana_timing.md)
+assesses whether enough information has accumulated to trigger the final
+analysis based on accumulating blinded trial data.
+
+## Installation
+
+To install the package from the CRAN:
+
+``` r
+
+install.packages("survAHtools")
+```
+
+To install the latest development version:
+
+``` r
+
+devtools::install_github("uno1lab/survAHtools")
+```
+
+## Usage
+
+Please see the package vignette on the website:
+<https://www.uno1lab.com/survAHtools/articles/vignette-survAHtools.html>
+
+## Reference
+
+Uno H and Horiguchi M. Ratio and difference of average hazard with
+survival weight: new measures to quantify survival benefit of new
+therapy. Statistics in Medicine. 2023;42(7):936-952.
+<https://doi.org/10.1002/sim.9651>
+
+Horiguchi M, Tian L, Hattori S, Uno H. Design and Analysis of Randomized
+Clinical Trials With Average Hazard: Practical Guidance and Tools for
+Implementation. Statistics in Medicine. 2026;45:e70624.
+<https://doi.org/10.1002/sim.70624>
+
+# Package index
+
+## Design and analysis
+
+Functions for power and sample size calculation and analysis timing.
+
+- [`n2power()`](https://www.uno1lab.com/survAHtools/reference/n2power.md)
+  : Power Calculation for an Average Hazard-Based Test
+- [`power2n()`](https://www.uno1lab.com/survAHtools/reference/power2n.md)
+  : Sample Size Calculation for a Target Power of an Average
+  Hazard-Based Test
+- [`ana_timing()`](https://www.uno1lab.com/survAHtools/reference/ana_timing.md)
+  : Identifying the Timing of the Analysis
+
+## Data
+
+Example dataset used in the documentation.
+
+- [`example_present_data`](https://www.uno1lab.com/survAHtools/reference/example_present_data.md)
+  : Example Present Data for Monitoring the Timing of the Analysis
+
+## Print and plot methods
+
+- [`print(`*`<n2power>`*`)`](https://www.uno1lab.com/survAHtools/reference/print.n2power.md)
+  : print.n2power
+- [`print(`*`<ana_timing>`*`)`](https://www.uno1lab.com/survAHtools/reference/print.ana_timing.md)
+  : print.ana_timing
+- [`plot(`*`<ana_timing>`*`)`](https://www.uno1lab.com/survAHtools/reference/plot.ana_timing.md)
+  : plot.ana_timing
+
+# Articles
+
+### All vignettes
+
+- [Vignette for survAHtools
+  package](https://www.uno1lab.com/survAHtools/articles/vignette-survAHtools.md):
