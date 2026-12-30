@@ -200,7 +200,7 @@ print(aa)
 #> 
 #>                             Total    arm0    arm1
 #> Sample size               600.000 300.000 300.000
-#> Expected number of events 280.425 157.383 123.042
+#> Expected number of events 280.721 157.549 123.172
 #> 
 #> 
 #>                  Power
@@ -225,7 +225,7 @@ print(bb)
 #> 
 #>                             Total    arm0    arm1
 #> Sample size               600.000 300.000 300.000
-#> Expected number of events 280.425 157.383 123.042
+#> Expected number of events 280.721 157.549 123.172
 #> 
 #> 
 #>                  Power
@@ -250,7 +250,7 @@ print(cc)
 #> 
 #>                             Total    arm0    arm1
 #> Sample size               600.000 300.000 300.000
-#> Expected number of events 280.425 157.383 123.042
+#> Expected number of events 280.721 157.549 123.172
 #> 
 #> 
 #>                  Power

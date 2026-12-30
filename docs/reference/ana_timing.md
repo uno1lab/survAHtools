@@ -4,8 +4,8 @@ Evaluates whether enough information has accumulated to trigger the
 final analysis of an average hazard (AH)-based randomized clinical
 trial. Using the original (design-stage) parameters together with the
 current blinded trial data, it computes a monitoring curve as a function
-of calendar time s (from s = tau up to the present) for one of three
-timing tools, and compares the current value against its target.
+of calendar time s (from s = (tau + 1) up to the present) for one of
+three timing tools, and compares the current value against its target.
 
 ## Usage
 
@@ -159,11 +159,20 @@ an object of class `ana_timing`, a list containing:
   The actual accrual period observed in the present data, i.e., the
   difference between the last and first enrollment times.
 
+- enrollment_complete:
+
+  Logical; `TRUE` if the number of subjects in the present data has
+  reached the planned sample size, and `FALSE` otherwise.
+
+- last_enrollment_time:
+
+  The calendar time of the last enrollment in the present data.
+
 - study_time:
 
   Vector of calendar times s at which the monitoring curve is evaluated,
-  starting at s = tau (the average hazard over the window from 0 to tau
-  cannot be evaluated until at least one subject has been followed
+  starting at s = tau + 1 (the average hazard over the window from 0 to
+  tau cannot be evaluated until at least one subject has been followed
   through tau).
 
 - vQ_target, vU_target, Y_target:
@@ -173,7 +182,11 @@ an object of class `ana_timing`, a list containing:
 
 - vQ_present, vU_present, Y_present:
 
-  The corresponding current values evaluated over `study_time`.
+  The corresponding current values evaluated over `study_time`. For
+  monitoring tools 1 and 2, values are reported only when the maximum
+  observed follow-up exceeds tau; otherwise, `NA` is returned. For
+  monitoring tool 2, `NA` is also returned when no event has been
+  observed by tau.
 
 ## Details
 
@@ -200,14 +213,15 @@ to the current variance V(s); for tool 3 it is the ratio of the observed
 to the target number of events. A ratio reaching 1 indicates that the
 data are ready for the final analysis. The analysis timing is the first
 calendar time at which this ratio reaches 1, or a monitoring cap if it
-has not reached 1 by then. The cap is the planned accrual period plus
-tau while enrollment is still ongoing, or the actual accrual period (the
-difference between the last and first enrollment times) plus tau once
-enrollment is complete. A `plot` method is available to display the
-monitoring curve (see Figure 5 of Horiguchi et al. (2026)). The
-design-stage parameters `tau`, `shape0`, `scale0`, `shape1`, `scale1`,
-`shapeC`, `scaleC`, `p1`, and `one_sided_alpha` have the same meaning as
-in
+has not reached 1 by then. Enrollment is considered complete once the
+number of subjects in the present data has reached the planned sample
+size. While enrollment is ongoing, the monitoring cap is the larger of
+the planned accrual period plus tau and the latest calendar time on the
+monitoring curve. Once enrollment is complete, the cap is the calendar
+time of the last enrollment plus tau. A `plot` method is available to
+display the monitoring curve. The design-stage parameters `tau`,
+`shape0`, `scale0`, `shape1`, `scale1`, `shapeC`, `scaleC`, `p1`, and
+`one_sided_alpha` have the same meaning as in
 [`n2power`](https://www.uno1lab.com/survAHtools/reference/n2power.md),
 although here the time-scaled quantities are expressed in days (see
 below), whereas
@@ -280,10 +294,10 @@ print(aa)
 #> Specifications
 #> 
 #> 
-#>                           Est.
-#> Target variance [V0]     9.847
-#> Current variance [V(s)] 10.430
-#> Ratio [V0/V(s)]          0.944
+#>                          Est.
+#> Target variance [V0]    0.033
+#> Current variance [V(s)] 0.035
+#> Ratio [V0/V(s)]         0.944
 plot(aa)
 
 
@@ -300,10 +314,10 @@ print(bb)
 #> Estimates Under Blinding
 #> 
 #> 
-#>                           Est.
-#> Target variance [V0]     9.550
-#> Current variance [V(s)] 10.519
-#> Ratio [V0/V(s)]          0.908
+#>                          Est.
+#> Target variance [V0]    0.032
+#> Current variance [V(s)] 0.035
+#> Ratio [V0/V(s)]         0.908
 plot(bb)
 
 
@@ -320,9 +334,9 @@ print(cc)
 #> 
 #> 
 #>                                    Est.
-#> Target number of events [Y0]    128.627
+#> Target number of events [Y0]    128.763
 #> Current number of events [Y(s)] 123.000
-#> Ratio [Y(s)/Y0]                   0.956
+#> Ratio [Y(s)/Y0]                   0.955
 plot(cc)
 
 # }

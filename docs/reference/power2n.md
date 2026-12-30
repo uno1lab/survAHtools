@@ -199,7 +199,7 @@ print(aa)
 #> 
 #>                             Total    arm0    arm1
 #> Sample size               583.000 291.000 292.000
-#> Expected number of events 276.167 154.692 121.475
+#> Expected number of events 276.459 154.856 121.604
 #> 
 #> 
 #>                  Power
@@ -224,9 +224,9 @@ print(bb)
 #> Tau: 3 
 #> 
 #> 
-#>                             Total    arm0    arm1
-#> Sample size               596.000 298.000 298.000
-#> Expected number of events 278.555 156.333 122.222
+#>                            Total    arm0    arm1
+#> Sample size               596.00 298.000 298.000
+#> Expected number of events 278.85 156.499 122.351
 #> 
 #> 
 #>                  Power

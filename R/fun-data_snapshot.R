@@ -16,7 +16,8 @@ data_snapshot <- function(data, at){
   D$cal_time_event     = D$cal_time_enroll + D$time_event
   D$cal_time_rand_cens = D$cal_time_enroll + D$time_rand_cens
   D$cal_time_obs       = pmin(D$cal_time_event, D$cal_time_rand_cens, at)
-  D$status             = as.numeric(D$cal_time_event < pmin(D$cal_time_rand_cens, at))
+  #--- An event that occurs exactly at the snapshot time is counted as an event
+  D$status             = as.numeric(D$cal_time_event <= at & D$cal_time_event < D$cal_time_rand_cens)
   D$admin_cens         = as.numeric(D$cal_time_rand_cens > at & D$cal_time_event > at)
   D$time               = D$cal_time_obs - D$cal_time_enroll
   D$enroll_flag        = D$time > 0

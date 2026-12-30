@@ -195,7 +195,7 @@ print(power)
 #> 
 #>                             Total    arm0    arm1
 #> Sample size               600.000 300.000 300.000
-#> Expected number of events 280.425 157.383 123.042
+#> Expected number of events 280.721 157.549 123.172
 #> 
 #> 
 #>                  Power
@@ -233,9 +233,9 @@ print(power)
 #> Tau: 3 
 #> 
 #> 
-#>                             Total    arm0    arm1
-#> Sample size               596.000 298.000 298.000
-#> Expected number of events 278.555 156.333 122.222
+#>                            Total    arm0    arm1
+#> Sample size               596.00 298.000 298.000
+#> Expected number of events 278.85 156.499 122.351
 #> 
 #> 
 #>                  Power
@@ -283,7 +283,7 @@ helps assess whether enough information has accumulated to trigger the
 final analysis. It takes the targeted (design-stage) parameters together
 with the current blinded trial data, and computes a monitoring curve as
 a function of calendar time, comparing the current value against its
-target. This mirrors Section 5.2 of Horiguchi et al. (2026).
+target.
 
 ### 4.1 Input data
 
@@ -343,19 +343,21 @@ that the data are ready for the final analysis.
 The examples below evaluate the timing with each of the three tools,
 using design-stage parameters matching the planned trial. Calling
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) on the returned
-object draws the monitoring curve (reproducing Figure 5 of Horiguchi et
-al. (2026)) together with a horizontal reference line at the target
-value of 1 and a vertical line at the originally planned analysis timing
-(`planned_tot_time`).
+object draws the monitoring curve together with a horizontal reference
+line at the target value of 1 and a vertical line at the originally
+planned analysis timing (`planned_tot_time`).
 
 Note that the monitoring curve (and hence the x-axis of each plot)
-starts at calendar time s = τ: the AH over \[0, τ\] cannot be evaluated
-until at least one subject has been followed through τ, so no value is
-defined before then. The curve extends no further than a monitoring cap
-on calendar time: the planned accrual period plus τ while enrollment is
-still ongoing, or the actual accrual period plus τ once enrollment is
-complete (inferred from the present data). However, the curve is only as
-long as the present data allow: with interim data that have not yet
+starts at calendar time s = (τ + 1): the AH over \[0, τ\] cannot be
+evaluated until at least one subject has been followed through τ, so no
+value is defined before then. The curve extends no further than a
+monitoring cap on calendar time. Enrollment is considered complete once
+the number of subjects in the present data has reached the planned
+sample size. While enrollment is ongoing, the monitoring cap is the
+larger of the planned accrual period plus τ and the latest calendar time
+on the monitoring curve. Once enrollment is complete, the cap is the
+calendar time of the last enrollment plus τ. However, the curve is only
+as long as the present data allow: with interim data that have not yet
 reached the cap, it ends at the most recent calendar time available,
 which may be well before the cap. In that case the curve stops before
 reaching either the threshold of 1 or the cap, as in the examples below.
@@ -380,10 +382,10 @@ print(vm1)
 #> Specifications
 #> 
 #> 
-#>                           Est.
-#> Target variance [V0]     9.847
-#> Current variance [V(s)] 10.430
-#> Ratio [V0/V(s)]          0.944
+#>                          Est.
+#> Target variance [V0]    0.033
+#> Current variance [V(s)] 0.035
+#> Ratio [V0/V(s)]         0.944
 
 plot(vm1, main = "Monitoring tool 1 (ξ1)")
 ```
@@ -411,10 +413,10 @@ print(vm2)
 #> Estimates Under Blinding
 #> 
 #> 
-#>                           Est.
-#> Target variance [V0]     9.550
-#> Current variance [V(s)] 10.519
-#> Ratio [V0/V(s)]          0.908
+#>                          Est.
+#> Target variance [V0]    0.032
+#> Current variance [V(s)] 0.035
+#> Ratio [V0/V(s)]         0.908
 
 plot(vm2, main = "Monitoring tool 2 (ξ2)")
 ```
@@ -441,9 +443,9 @@ print(vm3)
 #> 
 #> 
 #>                                    Est.
-#> Target number of events [Y0]    128.627
+#> Target number of events [Y0]    128.763
 #> Current number of events [Y(s)] 123.000
-#> Ratio [Y(s)/Y0]                   0.956
+#> Ratio [Y(s)/Y0]                   0.955
 
 plot(vm3, main = "Monitoring tool 3 (ξ3)")
 ```

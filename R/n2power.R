@@ -224,6 +224,12 @@ n2power <- function(acc_rate=NULL, acc_period=NULL, acc_number=NULL,
     acc_period = acc_number/acc_rate
   }
 
+  #---The accrual period, whether given or derived, must not exceed the total study time.
+  #---(acc_type 1 is checked above; this covers acc_type 2 and 3.)
+  if(acc_period > tot_time){
+    stop("'acc_period' must be shorter than or equal to 'tot_time'.")
+  }
+
   #---Allocation
   p1 = p1
   p0 = 1-p1
@@ -407,11 +413,13 @@ n2power <- function(acc_rate=NULL, acc_period=NULL, acc_number=NULL,
   #=========================================================
   #---The theoretical numbers for vQ and vU
   #---For monitoring tool 1: 1/variance (uses \hat{G} only)
+  #---These are the variances of the estimators themselves at the planned
+  #---sample size (not multiplied by the sample size).
   #=========================================================
-  vQ_target = as.vector((vQ1/n1 + vQ0/n0)*(n1+n0))
+  vQ_target = as.vector(vQ1/n1 + vQ0/n0)
   #1/vQ_target
 
-  vU_target = as.vector((vU1/n1 + vU0/n0)*(n1+n0))
+  vU_target = as.vector(vU1/n1 + vU0/n0)
   #1/vU_target
 
 
@@ -419,8 +427,10 @@ n2power <- function(acc_rate=NULL, acc_period=NULL, acc_number=NULL,
   #---Expected number of events with parameters determined at the design stage
   #---For monitoring tool 3: the number of events
   #==============================================================================
-  event_tmp    = find_n_events(acc_rate=acc_rate, acc_period=acc_period, acc_number=NULL, tot_time=tot_time, tau=tau, shape0=shape0, scale0=scale0, shape1=shape1, scale1=scale1,
-                               shapeC=shapeC, scaleC=scaleC, p1=0.5)
+  #---The sample size (acc_number) is passed directly, so that the number of events
+  #---is computed for the same sample size as the one reported in the output.
+  event_tmp    = find_n_events(acc_rate=NULL, acc_period=acc_period, acc_number=acc_number, tot_time=tot_time, tau=tau, shape0=shape0, scale0=scale0, shape1=shape1, scale1=scale1,
+                               shapeC=shapeC, scaleC=scaleC, p1=p1)
   event_target = event_tmp$n_events
   #event_target
 

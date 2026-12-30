@@ -1,7 +1,7 @@
 ---
 title: "Vignette for survAHtools package"
 author: "Hajime Uno^[Dana-Farber Cancer Institute, huno@ds.dfci.harvard.edu], Miki Horiguchi^[Dana-Farber Cancer Institute, horiguchimiki@gmail.com]"
-date: "June 22, 2026"
+date: "December 30, 2026"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteEngine{knitr::rmarkdown}
@@ -210,7 +210,7 @@ During trial conduct, `ana_timing()` helps assess whether enough information has
 accumulated to trigger the final analysis. It takes the targeted (design-stage)
 parameters together with the current blinded trial data, and computes a
 monitoring curve as a function of calendar time, comparing the current value
-against its target. This mirrors Section 5.2 of Horiguchi et al. (2026).
+against its target.
 
 ### 4.1 Input data
 
@@ -258,16 +258,19 @@ final analysis.
 
 The examples below evaluate the timing with each of the three tools, using
 design-stage parameters matching the planned trial. Calling `plot()` on the
-returned object draws the monitoring curve (reproducing Figure 5 of Horiguchi et
-al. (2026)) together with a horizontal reference line at the target value of 1 and
-a vertical line at the originally planned analysis timing (`planned_tot_time`).
+returned object draws the monitoring curve together with a horizontal reference
+line at the target value of 1 and a vertical line at the originally planned
+analysis timing (`planned_tot_time`).
 
 Note that the monitoring curve (and hence the x-axis of each plot) starts
-at calendar time s = τ: the AH over [0, τ] cannot be evaluated until at least one
+at calendar time s = (τ + 1): the AH over [0, τ] cannot be evaluated until at least one
 subject has been followed through τ, so no value is defined before then. The
-curve extends no further than a monitoring cap on calendar time: the planned
-accrual period plus τ while enrollment is still ongoing, or the actual accrual
-period plus τ once enrollment is complete (inferred from the present data).
+curve extends no further than a monitoring cap on calendar time. Enrollment is
+considered complete once the number of subjects in the present data has reached
+the planned sample size. While enrollment is ongoing, the monitoring cap is the
+larger of the planned accrual period plus τ and the latest calendar time on the
+monitoring curve. Once enrollment is complete, the cap is the calendar time of
+the last enrollment plus τ.
 However, the curve is only as long as the present data allow: with interim data
 that have not yet reached the cap, it ends at the most recent calendar time
 available, which may be well before the cap. In that case the curve stops before

@@ -78,87 +78,32 @@ find_n_events <- function(acc_rate=NULL, acc_period=NULL, acc_number=NULL,
     #=============================================
     #  Calculate the number of events
     #=============================================
-    ngrid     = 1000
-    entry.set = seq(0, acc_period, length = ngrid)
-    increment = acc_period/ngrid
-
-    #-------------------
-    if(!is.null(scaleC)){
-
-     #--- part A (C<tau) ----
-      ff_cens <- function(entry, cens=cens, tau=tau, tot_time=tot_time, shape=shape, scale=scale){
-        z = pweibull(max(0,min(tot_time-entry, cens, tau)), shape=shape, scale=scale)
-        return(as.numeric(z))
-      }
-
-     ngrid2     = 1000
-     cens.set   = seq(0, tau, length=ngrid2)
-     increment2 = tau/ngrid2
-     dens1      = dweibull(cens.set, shape=shapeC, scale=scaleC)
-     dens0      = dweibull(cens.set, shape=shapeC, scale=scaleC)
-     wk.Y1      = rep(NA,ngrid2)
-     wk.Y0      = rep(NA,ngrid2)
-
-     for(j in 1:ngrid2){
-        cens = cens.set[j]
-        out1 = out0 = c()
-
-        for(i in 1:ngrid){
-          entry = entry.set[i]
-          tmp1  = ff_cens(entry, cens=cens, tau=tau, tot_time=tot_time, shape=shape1, scale=scale1)
-          tmp0  = ff_cens(entry, cens=cens, tau=tau, tot_time=tot_time, shape=shape0, scale=scale0)
-          out1  = c(out1,tmp1)
-          out0  = c(out0,tmp0)
+    #--- Expected number of events in one arm:
+    #---   n * int_0^tau S_C(t) * Pr(entry time <= tot_time - t) dF(t),
+    #--- where F is the event-time distribution, S_C is the survival function of
+    #--- the random censoring time, and the entry time is uniform on (0, acc_period).
+    #--- The integral is taken on the probability scale p = F(t), on which the
+    #--- integrand is bounded for any Weibull shape parameters.
+    expected_events <- function(n, shape, scale){
+      integrand <- function(p){
+        tt = qweibull(p, shape=shape, scale=scale)
+        #--random censoring
+        if(is.null(scaleC)){
+          c1 = rep(1, length(tt))
+        }else{
+          c1 = pweibull(q=tt, shape=shapeC, scale=scaleC, lower.tail=FALSE)
         }
-
-        wk.Y1[j] = sum((out1[-1]+out1[-ngrid])*increment/2)/acc_period*n1
-        wk.Y0[j] = sum((out0[-1]+out0[-ngrid])*increment/2)/acc_period*n0
-     }
-
-     Y1a = sum((wk.Y1[-1]*dens1[-1]+wk.Y1[-ngrid2]*dens1[-ngrid2])*increment2/2)
-     Y0a = sum((wk.Y0[-1]*dens0[-1]+wk.Y0[-ngrid2]*dens0[-ngrid2])*increment2/2)
-
-     #--- part B (>tau) ----
-     ff_nocens <- function(entry, tau=tau, tot_time=tot_time, shape=shape, scale=scale){
-        z = pweibull(max(0, min(tot_time-entry, tau)), shape=shape, scale=scale)
-        return(as.numeric(z))
+        #--administrative censoring
+        c2 = punif(tot_time-tt, 0, acc_period)
+        return(c1*c2)
       }
-
-     out1 = out0 = c()
-     for(i in 1:ngrid){
-        entry = entry.set[i]
-        tmp1  = ff_nocens(entry,tau=tau, tot_time=tot_time, shape=shape1, scale=scale1)
-        tmp0  = ff_nocens(entry,tau=tau, tot_time=tot_time, shape=shape0, scale=scale0)
-        out1  = c(out1,tmp1)
-        out0  = c(out0,tmp0)
-      }
-
-      Y1b = sum((out1[-1]+out1[-ngrid])*increment/2)/acc_period*n1
-      Y0b = sum((out0[-1]+out0[-ngrid])*increment/2)/acc_period*n0
-
-      Y1  = Y1a + Y1b * (1-pweibull(tau, shape=shapeC, scale=scaleC))
-      Y0  = Y0a + Y0b * (1-pweibull(tau, shape=shapeC, scale=scaleC))
+      upper = pweibull(q=tau, shape=shape, scale=scale)
+      out   = integrate(integrand, lower=0, upper=upper, subdivisions=1000, rel.tol=1e-8)
+      return(n*out$value)
     }
 
-    #---
-    if(is.null(scaleC)){
-      ff_nocens <- function(entry, tau=tau, tot_time=tot_time, shape=shape, scale=scale){
-        z = pweibull(max(0, min(tot_time-entry, tau)), shape=shape, scale=scale)
-        return(as.numeric(z))
-      }
-
-      out1 = out0 = c()
-      for(i in 1:ngrid){
-        entry = entry.set[i]
-        tmp1  = ff_nocens(entry,tau=tau, tot_time=tot_time, shape=shape1, scale=scale1)
-        tmp0  = ff_nocens(entry,tau=tau, tot_time=tot_time, shape=shape0, scale=scale0)
-        out1  = c(out1,tmp1)
-        out0  = c(out0,tmp0)
-      }
-
-      Y1 = sum((out1[-1]+out1[-ngrid])*increment/2)/acc_period*n1
-      Y0 = sum((out0[-1]+out0[-ngrid])*increment/2)/acc_period*n0
-    }
+    Y0 = expected_events(n0, shape0, scale0)
+    Y1 = expected_events(n1, shape1, scale1)
 
     #---Output
     Z = list()

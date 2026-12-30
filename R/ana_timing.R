@@ -5,7 +5,7 @@
 #' the final analysis of an average hazard (AH)-based randomized clinical trial.
 #' Using the original (design-stage) parameters together with the current
 #' blinded trial data, it computes a monitoring curve as a function of calendar
-#' time s (from s = tau up to the present) for one of three timing
+#' time s (from s = (tau + 1) up to the present) for one of three timing
 #' tools, and compares the current value against its target.
 #' @details \code{monitoring_tool} selects one of the three timing tools proposed
 #' in Horiguchi et al. (2026). Each corresponds to a subsection of Section 3
@@ -27,11 +27,12 @@
 #' target number of events. A ratio reaching 1 indicates that the data are ready
 #' for the final analysis. The analysis timing is the first calendar time at
 #' which this ratio reaches 1, or a monitoring cap if it has not reached 1 by
-#' then. The cap is the planned accrual period plus tau while enrollment is still
-#' ongoing, or the actual accrual period (the difference between the last and
-#' first enrollment times) plus tau once enrollment is complete. A \code{plot}
-#' method is available to display the monitoring curve (see Figure 5 of Horiguchi
-#' et al. (2026)). The design-stage
+#' then. Enrollment is considered complete once the number of subjects in the
+#' present data has reached the planned sample size. While enrollment is ongoing,
+#' the monitoring cap is the larger of the planned accrual period plus tau and the
+#' latest calendar time on the monitoring curve. Once enrollment is complete, the
+#' cap is the calendar time of the last enrollment plus tau. A \code{plot}
+#' method is available to display the monitoring curve. The design-stage
 #' parameters \code{tau}, \code{shape0}, \code{scale0}, \code{shape1},
 #' \code{scale1}, \code{shapeC}, \code{scaleC}, \code{p1}, and
 #' \code{one_sided_alpha} have the same meaning as in \code{\link{n2power}},
@@ -132,14 +133,22 @@
 #' time, used by the \code{plot} method to determine the monitoring cap.}
 #' \item{actual_acc_period}{The actual accrual period observed in the present
 #' data, i.e., the difference between the last and first enrollment times.}
+#' \item{enrollment_complete}{Logical; \code{TRUE} if the number of subjects in
+#' the present data has reached the planned sample size, and \code{FALSE}
+#' otherwise.}
+#' \item{last_enrollment_time}{The calendar time of the last enrollment in the
+#' present data.}
 #' \item{study_time}{Vector of calendar times s at which the monitoring
-#' curve is evaluated, starting at s = tau (the average hazard over the window
-#' from 0 to tau cannot be evaluated until at least one subject has been
+#' curve is evaluated, starting at s = tau + 1 (the average hazard over the
+#' window from 0 to tau cannot be evaluated until at least one subject has been
 #' followed through tau).}
 #' \item{vQ_target, vU_target, Y_target}{Target variance (AH ratio), target
 #' variance (AH difference), and target number of events.}
 #' \item{vQ_present, vU_present, Y_present}{The corresponding current values
-#' evaluated over \code{study_time}.}
+#' evaluated over \code{study_time}. For monitoring tools 1 and 2, values are
+#' reported only when the maximum observed follow-up exceeds tau; otherwise,
+#' \code{NA} is returned. For monitoring tool 2, \code{NA} is also returned when
+#' no event has been observed by tau.}
 #' @examples
 #' \donttest{
 #' #======================================================
@@ -226,6 +235,12 @@ ana_timing <- function(present_data=NULL,
   if(!all(required_cols %in% names(present_data))){
     stop("'present_data' must contain the columns 'enrollment_time', 'study_time', and 'censoring_indicator'.")
   }
+  if(any(present_data$study_time < 0)){
+    stop("'study_time' in 'present_data' must not be negative.")
+  }
+  if(any(present_data$study_time == 0 & present_data$censoring_indicator == 0)){
+    stop("An event at 'study_time' = 0 is not allowed in 'present_data'.")
+  }
   if(is.null(tau)){
     stop("'tau' must be specified.")
   }
@@ -286,7 +301,14 @@ ana_timing <- function(present_data=NULL,
     present_data$arm             = rep(NA, nrow(present_data))
 
     #---
-    x_range = (tau+1):max(present_data$enrollment_time + present_data$study_time)
+    #--- The monitoring curve is evaluated on whole days, from day tau+1 to the
+    #--- latest calendar time in the present data (no time point in the future)
+    x_start = tau+1
+    x_end   = max(present_data$enrollment_time + present_data$study_time)
+    if(x_end < x_start){
+      stop("The latest calendar time in 'present_data' must be at least tau + 1.")
+    }
+    x_range = x_start:x_end
     out_vQ  = out_vU = out_Y = rep(99999, length(x_range))
 
     #---
@@ -295,8 +317,9 @@ ana_timing <- function(present_data=NULL,
       j=j+1
       D = data_snapshot(data=present_data, at=ii)
 
-      #---Initial tau check
-      if(max(D$time)<tau){
+      #---Initial tau check: tools 1 and 2 are evaluated only when the longest
+      #---follow-up exceeds tau
+      if(max(D$time)<=tau){
         if(monitoring_tool==1){
           monitoring_tool_label = "Variance Monitoring Using Design-Stage Survival Specifications"
         }
@@ -326,9 +349,10 @@ ana_timing <- function(present_data=NULL,
                                     tau=tau, shape0=shape0, scale0=scale0, shape1=shape1, scale1=scale1,
                                     fitC0=fitC, fitC1=fitC, p1=p1, one_sided_alpha=one_sided_alpha)
 
-          #---
-          vQ_mon1 = as.vector((ss_mon1$vQ1/n1 + ss_mon1$vQ0/n0)*(n1+n0))
-          vU_mon1 = as.vector((ss_mon1$vU1/n1 + ss_mon1$vU0/n0)*(n1+n0))
+          #---Variance of the estimator itself for the subjects enrolled by this
+          #---calendar time (not multiplied by the sample size)
+          vQ_mon1 = as.vector(ss_mon1$vQ1/n1 + ss_mon1$vQ0/n0)
+          vU_mon1 = as.vector(ss_mon1$vU1/n1 + ss_mon1$vU0/n0)
 
           out_vQ[j] = vQ_mon1
           out_vU[j] = vU_mon1
@@ -340,12 +364,20 @@ ana_timing <- function(present_data=NULL,
           #--- Monitoring tool 2: \hat{G}, \hat{S}, \hat{F}, \hat{Lambda}
           #=================================================================
           monitoring_tool_label = "Variance Monitoring Using Pooled Kaplan-Meier Estimates Under Blinding"
-          ss_mon2  = ah1(time=D$time, status=D$status, tau=tau, conf.int=(1-one_sided_alpha*2))
-          vQ_mon2  = (nn/n1 + nn/n0)*ss_mon2$v_Q
-          vU_mon2  = (nn/n1 + nn/n0)*ss_mon2$v_U
+          #---No event by tau: the variance cannot be evaluated
+          if(sum(D$status==1 & D$time<=tau)==0){
+            out_vQ[j] = NA
+            out_vU[j] = NA
+          }else{
+            ss_mon2  = ah1(time=D$time, status=D$status, tau=tau, conf.int=(1-one_sided_alpha*2))
+            #---Variance of the estimator itself for the subjects enrolled by this
+            #---calendar time (not multiplied by the sample size)
+            vQ_mon2  = ss_mon2$v_Q/n1 + ss_mon2$v_Q/n0
+            vU_mon2  = ss_mon2$v_U/n1 + ss_mon2$v_U/n0
 
-          out_vQ[j] = vQ_mon2
-          out_vU[j] = vU_mon2
+            out_vQ[j] = vQ_mon2
+            out_vU[j] = vU_mon2
+          }
         }
       }
 
@@ -402,6 +434,12 @@ ana_timing <- function(present_data=NULL,
     #--- Actual accrual period: (last entry) - (first entry) in the present data
     actual_acc_period = max(present_data$enrollment_time) - min(present_data$enrollment_time)
 
+    #--- Enrollment is complete once the planned sample size has been enrolled
+    enrollment_complete  = nrow(present_data) >= ss$acc_number
+
+    #--- Calendar time of the last enrollment in the present data
+    last_enrollment_time = max(present_data$enrollment_time)
+
     #----------------
     # Output
     #----------------
@@ -412,6 +450,8 @@ ana_timing <- function(present_data=NULL,
     Z$planned_tot_time      = planned_tot_time
     Z$planned_acc_period    = planned_acc_period_val
     Z$actual_acc_period     = actual_acc_period
+    Z$enrollment_complete   = enrollment_complete
+    Z$last_enrollment_time  = last_enrollment_time
     Z$tau                   = tau
     Z$vQ_target             = vQ_target
     Z$vU_target             = vU_target

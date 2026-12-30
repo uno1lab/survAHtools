@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">survAHtools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,7 +61,7 @@
 Horiguchi<a class="footnote-ref" tabindex="0" data-bs-toggle="popover" data-bs-content='&lt;p&gt;Dana-Farber Cancer Institute, &lt;a href="mailto:horiguchimiki@gmail.com" class="email"&gt;horiguchimiki@gmail.com&lt;/a&gt;&lt;/p&gt;'><sup>2</sup></a>
 </h4>
             
-            <h4 data-toc-skip class="date">June 22, 2026</h4>
+            <h4 data-toc-skip class="date">December 30, 2026</h4>
       
 
       <div class="d-none name"><code>vignette-survAHtools.Rmd</code></div>
@@ -257,7 +257,7 @@ total sample size of 600. Below is how these parameters are specified in
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;                             Total    arm0    arm1</span></span>
 <span><span class="co">#&gt; Sample size               600.000 300.000 300.000</span></span>
-<span><span class="co">#&gt; Expected number of events 280.425 157.383 123.042</span></span>
+<span><span class="co">#&gt; Expected number of events 280.721 157.549 123.172</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;                  Power</span></span>
@@ -290,9 +290,9 @@ achieve 80% power for an accrual period of 3 years:</p>
 <span><span class="co">#&gt; Tau: 3 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;                             Total    arm0    arm1</span></span>
-<span><span class="co">#&gt; Sample size               596.000 298.000 298.000</span></span>
-<span><span class="co">#&gt; Expected number of events 278.555 156.333 122.222</span></span>
+<span><span class="co">#&gt;                            Total    arm0    arm1</span></span>
+<span><span class="co">#&gt; Sample size               596.00 298.000 298.000</span></span>
+<span><span class="co">#&gt; Expected number of events 278.85 156.499 122.351</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;                  Power</span></span>
@@ -332,8 +332,7 @@ size and achieved power in the printed summary.</p>
 enough information has accumulated to trigger the final analysis. It
 takes the targeted (design-stage) parameters together with the current
 blinded trial data, and computes a monitoring curve as a function of
-calendar time, comparing the current value against its target. This
-mirrors Section 5.2 of Horiguchi et al. (2026).</p>
+calendar time, comparing the current value against its target.</p>
 <div class="section level3">
 <h3 id="input-data">4.1 Input data<a class="anchor" aria-label="anchor" href="#input-data"></a>
 </h3>
@@ -399,18 +398,20 @@ that the data are ready for the final analysis.</p>
 <p>The examples below evaluate the timing with each of the three tools,
 using design-stage parameters matching the planned trial. Calling
 <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> on the returned object draws the monitoring curve
-(reproducing Figure 5 of Horiguchi et al. (2026)) together with a
-horizontal reference line at the target value of 1 and a vertical line
-at the originally planned analysis timing
+together with a horizontal reference line at the target value of 1 and a
+vertical line at the originally planned analysis timing
 (<code>planned_tot_time</code>).</p>
 <p>Note that the monitoring curve (and hence the x-axis of each plot)
-starts at calendar time s = τ: the AH over [0, τ] cannot be evaluated
-until at least one subject has been followed through τ, so no value is
-defined before then. The curve extends no further than a monitoring cap
-on calendar time: the planned accrual period plus τ while enrollment is
-still ongoing, or the actual accrual period plus τ once enrollment is
-complete (inferred from the present data). However, the curve is only as
-long as the present data allow: with interim data that have not yet
+starts at calendar time s = (τ + 1): the AH over [0, τ] cannot be
+evaluated until at least one subject has been followed through τ, so no
+value is defined before then. The curve extends no further than a
+monitoring cap on calendar time. Enrollment is considered complete once
+the number of subjects in the present data has reached the planned
+sample size. While enrollment is ongoing, the monitoring cap is the
+larger of the planned accrual period plus τ and the latest calendar time
+on the monitoring curve. Once enrollment is complete, the cap is the
+calendar time of the last enrollment plus τ. However, the curve is only
+as long as the present data allow: with interim data that have not yet
 reached the cap, it ends at the most recent calendar time available,
 which may be well before the cap. In that case the curve stops before
 reaching either the threshold of 1 or the cap, as in the examples
@@ -433,10 +434,10 @@ below.</p>
 <span><span class="co">#&gt; Specifications</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;                           Est.</span></span>
-<span><span class="co">#&gt; Target variance [V0]     9.847</span></span>
-<span><span class="co">#&gt; Current variance [V(s)] 10.430</span></span>
-<span><span class="co">#&gt; Ratio [V0/V(s)]          0.944</span></span>
+<span><span class="co">#&gt;                          Est.</span></span>
+<span><span class="co">#&gt; Target variance [V0]    0.033</span></span>
+<span><span class="co">#&gt; Current variance [V(s)] 0.035</span></span>
+<span><span class="co">#&gt; Ratio [V0/V(s)]         0.944</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">vm1</span>, main <span class="op">=</span> <span class="st">"Monitoring tool 1 (ξ1)"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="vignette-survAHtools_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="576"></p>
@@ -459,10 +460,10 @@ pooled Kaplan-Meier estimator from the interim blinded data.</p>
 <span><span class="co">#&gt; Estimates Under Blinding</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;                           Est.</span></span>
-<span><span class="co">#&gt; Target variance [V0]     9.550</span></span>
-<span><span class="co">#&gt; Current variance [V(s)] 10.519</span></span>
-<span><span class="co">#&gt; Ratio [V0/V(s)]          0.908</span></span>
+<span><span class="co">#&gt;                          Est.</span></span>
+<span><span class="co">#&gt; Target variance [V0]    0.032</span></span>
+<span><span class="co">#&gt; Current variance [V(s)] 0.035</span></span>
+<span><span class="co">#&gt; Ratio [V0/V(s)]         0.908</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">vm2</span>, main <span class="op">=</span> <span class="st">"Monitoring tool 2 (ξ2)"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="vignette-survAHtools_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="576"></p>
@@ -485,9 +486,9 @@ pooled Kaplan-Meier estimator from the interim blinded data.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;                                    Est.</span></span>
-<span><span class="co">#&gt; Target number of events [Y0]    128.627</span></span>
+<span><span class="co">#&gt; Target number of events [Y0]    128.763</span></span>
 <span><span class="co">#&gt; Current number of events [Y(s)] 123.000</span></span>
-<span><span class="co">#&gt; Ratio [Y(s)/Y0]                   0.956</span></span>
+<span><span class="co">#&gt; Ratio [Y(s)/Y0]                   0.955</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">vm3</span>, main <span class="op">=</span> <span class="st">"Monitoring tool 3 (ξ3)"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="vignette-survAHtools_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="576"></p>

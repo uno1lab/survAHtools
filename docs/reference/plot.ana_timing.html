@@ -17,7 +17,7 @@ Details)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">survAHtools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -159,13 +159,13 @@ Default is <code>1</code>.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The monitoring curve is drawn only up to a cap on calendar time,
-determined from the enrollment status inferred from the present data. Let the
-actual accrual period be the difference between the last and first enrollment
-times (<code>x$actual_acc_period</code>). If it is smaller than the planned accrual
-period, enrollment is considered still ongoing, and the cap is the planned
-accrual period plus the truncation time tau. If it is at least the planned
-accrual period, enrollment is considered complete, and the cap is the actual
-accrual period plus tau.</p>
+determined from the enrollment status inferred from the present data.
+Enrollment is considered complete once the number of subjects in the present
+data has reached the planned sample size (<code>x$enrollment_complete</code>). If
+enrollment is complete, the cap is the calendar time of the last enrollment
+(<code>x$last_enrollment_time</code>) plus the truncation time tau. If enrollment is
+still ongoing, the cap is the planned accrual period plus tau, or the latest
+calendar time on the monitoring curve if that is later.</p>
 <p>The analysis timing is the first calendar time at which the monitoring ratio
 reaches 1; if the ratio has not reached 1 by the cap, the analysis is
 triggered at the cap.</p>

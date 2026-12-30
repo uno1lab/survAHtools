@@ -105,21 +105,29 @@ planned analysis timing).}
 time, used by the \code{plot} method to determine the monitoring cap.}
 \item{actual_acc_period}{The actual accrual period observed in the present
 data, i.e., the difference between the last and first enrollment times.}
+\item{enrollment_complete}{Logical; \code{TRUE} if the number of subjects in
+the present data has reached the planned sample size, and \code{FALSE}
+otherwise.}
+\item{last_enrollment_time}{The calendar time of the last enrollment in the
+present data.}
 \item{study_time}{Vector of calendar times s at which the monitoring
-curve is evaluated, starting at s = tau (the average hazard over the window
-from 0 to tau cannot be evaluated until at least one subject has been
+curve is evaluated, starting at s = tau + 1 (the average hazard over the
+window from 0 to tau cannot be evaluated until at least one subject has been
 followed through tau).}
 \item{vQ_target, vU_target, Y_target}{Target variance (AH ratio), target
 variance (AH difference), and target number of events.}
 \item{vQ_present, vU_present, Y_present}{The corresponding current values
-evaluated over \code{study_time}.}
+evaluated over \code{study_time}. For monitoring tools 1 and 2, values are
+reported only when the maximum observed follow-up exceeds tau; otherwise,
+\code{NA} is returned. For monitoring tool 2, \code{NA} is also returned when
+no event has been observed by tau.}
 }
 \description{
 Evaluates whether enough information has accumulated to trigger
 the final analysis of an average hazard (AH)-based randomized clinical trial.
 Using the original (design-stage) parameters together with the current
 blinded trial data, it computes a monitoring curve as a function of calendar
-time s (from s = tau up to the present) for one of three timing
+time s (from s = (tau + 1) up to the present) for one of three timing
 tools, and compares the current value against its target.
 }
 \details{
@@ -143,11 +151,12 @@ current variance V(s); for tool 3 it is the ratio of the observed to the
 target number of events. A ratio reaching 1 indicates that the data are ready
 for the final analysis. The analysis timing is the first calendar time at
 which this ratio reaches 1, or a monitoring cap if it has not reached 1 by
-then. The cap is the planned accrual period plus tau while enrollment is still
-ongoing, or the actual accrual period (the difference between the last and
-first enrollment times) plus tau once enrollment is complete. A \code{plot}
-method is available to display the monitoring curve (see Figure 5 of Horiguchi
-et al. (2026)). The design-stage
+then. Enrollment is considered complete once the number of subjects in the
+present data has reached the planned sample size. While enrollment is ongoing,
+the monitoring cap is the larger of the planned accrual period plus tau and the
+latest calendar time on the monitoring curve. Once enrollment is complete, the
+cap is the calendar time of the last enrollment plus tau. A \code{plot}
+method is available to display the monitoring curve. The design-stage
 parameters \code{tau}, \code{shape0}, \code{scale0}, \code{shape1},
 \code{scale1}, \code{shapeC}, \code{scaleC}, \code{p1}, and
 \code{one_sided_alpha} have the same meaning as in \code{\link{n2power}},

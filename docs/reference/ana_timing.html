@@ -3,12 +3,12 @@
 the final analysis of an average hazard (AH)-based randomized clinical trial.
 Using the original (design-stage) parameters together with the current
 blinded trial data, it computes a monitoring curve as a function of calendar
-time s (from s = tau up to the present) for one of three timing
+time s (from s = (tau + 1) up to the present) for one of three timing
 tools, and compares the current value against its target."><meta property="og:description" content="Evaluates whether enough information has accumulated to trigger
 the final analysis of an average hazard (AH)-based randomized clinical trial.
 Using the original (design-stage) parameters together with the current
 blinded trial data, it computes a monitoring curve as a function of calendar
-time s (from s = tau up to the present) for one of three timing
+time s (from s = (tau + 1) up to the present) for one of three timing
 tools, and compares the current value against its target."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -17,7 +17,7 @@ tools, and compares the current value against its target."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">survAHtools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,7 +52,7 @@ tools, and compares the current value against its target."></head><body>
 the final analysis of an average hazard (AH)-based randomized clinical trial.
 Using the original (design-stage) parameters together with the current
 blinded trial data, it computes a monitoring curve as a function of calendar
-time s (from s = tau up to the present) for one of three timing
+time s (from s = (tau + 1) up to the present) for one of three timing
 tools, and compares the current value against its target.</p>
     </div>
 
@@ -204,10 +204,19 @@ time, used by the <code>plot</code> method to determine the monitoring cap.</p><
 <dd><p>The actual accrual period observed in the present
 data, i.e., the difference between the last and first enrollment times.</p></dd>
 
+<dt>enrollment_complete</dt>
+<dd><p>Logical; <code>TRUE</code> if the number of subjects in
+the present data has reached the planned sample size, and <code>FALSE</code>
+otherwise.</p></dd>
+
+<dt>last_enrollment_time</dt>
+<dd><p>The calendar time of the last enrollment in the
+present data.</p></dd>
+
 <dt>study_time</dt>
 <dd><p>Vector of calendar times s at which the monitoring
-curve is evaluated, starting at s = tau (the average hazard over the window
-from 0 to tau cannot be evaluated until at least one subject has been
+curve is evaluated, starting at s = tau + 1 (the average hazard over the
+window from 0 to tau cannot be evaluated until at least one subject has been
 followed through tau).</p></dd>
 
 <dt>vQ_target, vU_target, Y_target</dt>
@@ -216,7 +225,10 @@ variance (AH difference), and target number of events.</p></dd>
 
 <dt>vQ_present, vU_present, Y_present</dt>
 <dd><p>The corresponding current values
-evaluated over <code>study_time</code>.</p></dd>
+evaluated over <code>study_time</code>. For monitoring tools 1 and 2, values are
+reported only when the maximum observed follow-up exceeds tau; otherwise,
+<code>NA</code> is returned. For monitoring tool 2, <code>NA</code> is also returned when
+no event has been observed by tau.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -238,11 +250,12 @@ current variance V(s); for tool 3 it is the ratio of the observed to the
 target number of events. A ratio reaching 1 indicates that the data are ready
 for the final analysis. The analysis timing is the first calendar time at
 which this ratio reaches 1, or a monitoring cap if it has not reached 1 by
-then. The cap is the planned accrual period plus tau while enrollment is still
-ongoing, or the actual accrual period (the difference between the last and
-first enrollment times) plus tau once enrollment is complete. A <code>plot</code>
-method is available to display the monitoring curve (see Figure 5 of Horiguchi
-et al. (2026)). The design-stage
+then. Enrollment is considered complete once the number of subjects in the
+present data has reached the planned sample size. While enrollment is ongoing,
+the monitoring cap is the larger of the planned accrual period plus tau and the
+latest calendar time on the monitoring curve. Once enrollment is complete, the
+cap is the calendar time of the last enrollment plus tau. A <code>plot</code>
+method is available to display the monitoring curve. The design-stage
 parameters <code>tau</code>, <code>shape0</code>, <code>scale0</code>, <code>shape1</code>,
 <code>scale1</code>, <code>shapeC</code>, <code>scaleC</code>, <code>p1</code>, and
 <code>one_sided_alpha</code> have the same meaning as in <code><a href="n2power.html">n2power</a></code>,
@@ -316,10 +329,10 @@ advances in unit (one-day) steps.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Specifications</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                           Est.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Target variance [V0]     9.847</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Current variance [V(s)] 10.430</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Ratio [V0/V(s)]          0.944</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                          Est.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Target variance [V0]    0.033</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Current variance [V(s)] 0.035</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Ratio [V0/V(s)]         0.944</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">aa</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="ana_timing-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
@@ -336,10 +349,10 @@ advances in unit (one-day) steps.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Estimates Under Blinding</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                           Est.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Target variance [V0]     9.550</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Current variance [V(s)] 10.519</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Ratio [V0/V(s)]          0.908</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                          Est.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Target variance [V0]    0.032</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Current variance [V(s)] 0.035</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Ratio [V0/V(s)]         0.908</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">bb</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="ana_timing-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
@@ -356,9 +369,9 @@ advances in unit (one-day) steps.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                    Est.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Target number of events [Y0]    128.627</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Target number of events [Y0]    128.763</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Current number of events [Y(s)] 123.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Ratio [Y(s)/Y0]                   0.956</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Ratio [Y(s)/Y0]                   0.955</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cc</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="ana_timing-3.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
