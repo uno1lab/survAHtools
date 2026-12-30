@@ -148,6 +148,10 @@ n2power4monitor <- function(acc_rate=NULL, acc_period=NULL, acc_number=NULL, tot
 
         #---For monitoring, we use the KM estimates for fun_cens()
         fun_cens <- function(w){
+          #---No censoring observed: the censoring survival function is 1
+          if(length(summary(fitC0)$time)==0){
+            return(rep(1, length(w)))
+          }
           tmp = rep(NA, length(w))
           idx = w<max(summary(fitC0)$time)
           tmp[idx]        = summary(fitC0, time=w[idx])$surv
@@ -168,6 +172,10 @@ n2power4monitor <- function(acc_rate=NULL, acc_period=NULL, acc_number=NULL, tot
 
         #---For monitoring, we use the KM estimates for fun_cens()
         fun_cens <- function(w){
+          #---No censoring observed: the censoring survival function is 1
+          if(length(summary(fitC1)$time)==0){
+            return(rep(1, length(w)))
+          }
           tmp = rep(NA, length(w))
           idx = w<max(summary(fitC1)$time)
           tmp[idx]        = summary(fitC1, time=w[idx])$surv

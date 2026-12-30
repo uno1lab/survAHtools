@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">survAHtools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,19 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.1.0" id="survahtools-110-2026-12-30">survAHtools 1.1.0 (2026-12-30)<a class="anchor" aria-label="anchor" href="#survahtools-110-2026-12-30"></a></h2>
+<ul><li>
+<code><a href="../reference/n2power.html">n2power()</a></code>, <code><a href="../reference/power2n.html">power2n()</a></code>: the expected number of events now correctly accounts for the allocation ratio <code>p1</code>. This correction does not affect results when <code>p1 = 0.5</code>.</li>
+<li>
+<code><a href="../reference/n2power.html">n2power()</a></code>: when the sample size is given directly (<code>acc_number</code>), the expected number of events is now computed for exactly that sample size. In version 1.0.0 it could be computed for one additional subject because of floating-point rounding.</li>
+<li>
+<code><a href="../reference/n2power.html">n2power()</a></code>, <code><a href="../reference/power2n.html">power2n()</a></code>: the method for calculating the expected number of events (internal function <code>find_n_events()</code>) was modified. The calculation is now faster. In the worked examples, the expected number of events is about 0.1% larger than in version 1.0.0.</li>
+<li>
+<code><a href="../reference/ana_timing.html">ana_timing()</a></code>: Fixed a bug in the calculation of the ratio V0/V(s) for <code>monitoring_tool = 1</code> and <code>2</code>. The ratio is unchanged when the number enrolled equals the planned sample size. This fix does not affect monitoring tool 3 or the results of <code><a href="../reference/n2power.html">n2power()</a></code> and <code><a href="../reference/power2n.html">power2n()</a></code>.</li>
+<li>
+<code><a href="../reference/ana_timing.html">ana_timing()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>: Improved handling of boundary cases and added input checks for <code>study_time</code>.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.0.0" id="survahtools-100-2026-06-22">survAHtools 1.0.0 (2026-06-22)<a class="anchor" aria-label="anchor" href="#survahtools-100-2026-06-22"></a></h2>
 <ul><li><p>Initial release.</p></li>
 <li>
@@ -53,7 +66,8 @@
 <li><p><code><a href="../reference/ana_timing.html">ana_timing()</a></code>: identification of the timing of the analysis using three monitoring tools (two variance-monitoring approaches and a conventional event-count approach).</p></li>
 <li><p><code>example_present_data</code>: example dataset used in the documentation.</p></li>
 </ul></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

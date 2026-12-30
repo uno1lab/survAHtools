@@ -34,7 +34,7 @@
 #' Medicine, 45:e70624. \doi{10.1002/sim.70624}
 #' @seealso
 #' \code{\link[survival]{survfit}}
-#' @importFrom stats pnorm qnorm pweibull dweibull punif integrate optimize
+#' @importFrom stats pnorm qnorm pweibull qweibull punif integrate optimize
 #' @importFrom survival survfit Surv
 #' @importFrom graphics plot abline
 "_PACKAGE"

@@ -1,6 +1,7 @@
 Package: survAHtools
 Title: Tools for Design and Analysis of Randomized Clinical Trials with Average Hazard
-Version: 1.0.0
+Version: 1.1.0
+Date: 2026-12-30
 Authors@R: c(
     person("Hajime", "Uno", role = "aut",
            comment = c(ORCID = "0000-0003-0622-8471")),
@@ -18,7 +19,7 @@ Description: Provides tools to support the design and analysis of randomized
     trial data. The methods are described in Horiguchi, Tian, Hattori, and Uno
     (2026) <doi:10.1002/sim.70624>.
 License: GPL-3
-URL: https://github.com/uno1lab/survAHtools, https://www.uno1lab.com/survAHtools
+URL: https://github.com/uno1lab/survAHtools, https://www.uno1lab.com/survAHtools/
 BugReports: https://github.com/uno1lab/survAHtools/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

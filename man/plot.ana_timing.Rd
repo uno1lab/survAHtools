@@ -72,13 +72,13 @@ Details).
 }
 \details{
 The monitoring curve is drawn only up to a cap on calendar time,
-determined from the enrollment status inferred from the present data. Let the
-actual accrual period be the difference between the last and first enrollment
-times (\code{x$actual_acc_period}). If it is smaller than the planned accrual
-period, enrollment is considered still ongoing, and the cap is the planned
-accrual period plus the truncation time tau. If it is at least the planned
-accrual period, enrollment is considered complete, and the cap is the actual
-accrual period plus tau.
+determined from the enrollment status inferred from the present data.
+Enrollment is considered complete once the number of subjects in the present
+data has reached the planned sample size (\code{x$enrollment_complete}). If
+enrollment is complete, the cap is the calendar time of the last enrollment
+(\code{x$last_enrollment_time}) plus the truncation time tau. If enrollment is
+still ongoing, the cap is the planned accrual period plus tau, or the latest
+calendar time on the monitoring curve if that is later.
 
 The analysis timing is the first calendar time at which the monitoring ratio
 reaches 1; if the ratio has not reached 1 by the cap, the analysis is
