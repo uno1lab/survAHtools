@@ -1,0 +1,45 @@
+
+{
+  "access_right": "open",
+  "creators": [
+    {
+      "affiliation": "Dana-Farber Cancer Institute/Harvard Medical School",
+      "name": "Uno, Hajime",
+      "orcid": "0000-0003-0622-8471"
+    },
+    {
+      "affiliation": "Dana-Farber Cancer Institute",
+      "name": "Horiguchi, Miki",
+      "orcid": "0000-0002-9800-1954"
+    }
+  ],
+  "description": "Provides tools to support the design and analysis of randomized clinical trials that use the average hazard (AH) with survival weight, in which the treatment effect is summarized by the difference or ratio of the AHs between the two groups. It addresses two key aspects of implementing AH-based methods: (1) design considerations when the AH-based analysis is used for the primary analysis, including power and sample size calculation under Weibull survival and censoring assumptions, and (2) tools for identifying the appropriate timing of the analysis based on accumulating blinded trial data. The methods are described in Horiguchi, Tian, Hattori, and Uno (2026) (doi:10.1002/sim.70624). The development of this software was supported by the National Institute of General Medical Sciences of the National Institutes of Health under Award Number R01 GM152499. The content is solely the responsibility of the authors and does not necessarily represent the official views of the National Institutes of Health.",
+  "keywords": [
+    "survival analysis",
+    "average hazard",
+    "average hazard with survival weight",
+    "randomized clinical trials",
+    "clinical trial design",
+    "sample size",
+    "power calculation",
+    "analysis timing",
+    "R package"
+  ],
+  "license": "GPL-3.0-only",
+  "related_identifiers": [
+    {
+      "identifier": "10.1002/sim.9651",
+      "relation": "references",
+      "resource_type": "publication-article",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1002/sim.70624",
+      "relation": "references",
+      "resource_type": "publication-article",
+      "scheme": "doi"
+    }
+  ],
+  "title": "survAHtools: Tools for Design and Analysis of Randomized Clinical Trials with Average Hazard",
+  "upload_type": "software"
+}
