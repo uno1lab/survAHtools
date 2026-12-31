@@ -44,3 +44,12 @@ Horiguchi M, Tian L, Hattori S, Uno H. Design and Analysis of Randomized
 Clinical Trials With Average Hazard: Practical Guidance and Tools for
 Implementation. Statistics in Medicine. 2026;45:e70624.
 <https://doi.org/10.1002/sim.70624>
+
+
+## Funding
+
+The development of this software was supported by the National
+Institute of General Medical Sciences of the National Institutes
+of Health under Award Number R01 GM152499. The content is solely
+the responsibility of the authors and does not necessarily
+represent the official views of the National Institutes of Health.
